@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>捷风</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #7f8c8d;
+        }
+        
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+        }
+        
+        .gallery-item {
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .image-container {
+            height: 320px;
+            position: relative;
+            overflow: hidden;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .gallery-item:hover .image-container img {
+            transform: scale(1.1);
+        }
+        
+        .audio-player {
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .play-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: transform 0.2s ease;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .audio-info {
+            flex: 1;
+            margin-left: 10px;
+        }
+        
+        .audio-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 3px;
+        }
+        
+        .audio-time {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+        
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background-color: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+        
+        /* 不同形状的clip-path定义 */
+        .shape-1 {
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+        }
+        
+        .shape-2 {
+            clip-path: circle(50% at 50% 50%);
+        }
+        
+        .shape-3 {
+            clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 75% 75%, 75% 100%, 50% 75%, 0% 75%);
+        }
+        
+        .shape-4 {
+            clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+        }
+        
+        .shape-5 {
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+        
+        .shape-6 {
+            clip-path: ellipse(40% 50% at 50% 50%);
+        }
+        
+        .shape-7 {
+            clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+        }
+        
+        .shape-8 {
+            clip-path: polygon(0% 0%, 75% 0%, 100% 50%, 75% 100%, 0% 100%);
+        }
+        
+        .shape-9 {
+            clip-path: polygon(25% 0%, 100% 0%, 100% 100%, 25% 100%, 0% 50%);
+        }
+        
+        .shape-10 {
+            clip-path: polygon(0% 0%, 100% 0%, 100% 75%, 50% 100%, 0% 75%);
+        }
+        
+        .shape-11 {
+            clip-path: polygon(0% 20%, 60% 20%, 60% 0%, 100% 50%, 60% 100%, 60% 80%, 0% 80%);
+        }
+        
+        .shape-12 {
+            clip-path: polygon(40% 0%, 40% 20%, 100% 20%, 100% 80%, 40% 80%, 40% 100%, 0% 50%);
+        }
+        
+        .shape-label {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .gallery {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .image-container {
+                height: 200px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .image-container {
+                height: 150px;
+            }
+            
+            .audio-player {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>太讷了</h1>
+            <p class="subtitle">每行三张图片，每个图片下方都有对应的音频播放器</p>
+        </header>
+        
+        <div class="gallery">
+            <!-- 图片1 -->
+            <div class="gallery-item">
+                <div class="image-container shape-1">
+                    <img src="d:\素材\图片\颗秒.png" alt="菱形图片">
+                    <div class="shape-label">菱形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">颗秒</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <!-- 将下面的src属性替换为您的音频文件路径 -->
+                    <audio class="audio-element" src="d:\素材\音频\颗秒.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片2 -->
+            <div class="gallery-item">
+                <div class="image-container shape-2">
+                    <img src="d:\素材\图片\哈哈哈 唉嘿嘿嘿.png" alt="圆形图片">
+                    <div class="shape-label">圆形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">哈哈哈哈</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\哈哈哈.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片3 -->
+            <div class="gallery-item">
+                <div class="image-container shape-3">
+                    <img src="d:\素材\图片\难道他真的是赋能哥.png" alt="梯形图片">
+                    <div class="shape-label">梯形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">难道他真的是赋能哥</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\难道他真的是赋能哥.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片4 -->
+            <div class="gallery-item">
+                <div class="image-container shape-4">
+                    <img src="d:\素材\图片\快点跪下.png" alt="八角形图片">
+                    <div class="shape-label">八角形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">你快点跪下给对面道歉</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\你快点跪下.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片5 -->
+            <div class="gallery-item">
+                <div class="image-container shape-5">
+                    <img src="d:\素材\图片\哈哈哈哈 不死鸟.png" alt="星形图片">
+                    <div class="shape-label">星形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">哈哈哈哈 不死鸟</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\哈哈哈 不死鸟.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片6 -->
+            <div class="gallery-item">
+                <div class="image-container shape-6">
+                    <img src="d:\素材\图片\别怕还有我呢.png" alt="椭圆形图片">
+                    <div class="shape-label">椭圆形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">别怕还有我呢</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\别怕还有我呢.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片7 -->
+            <div class="gallery-item">
+                <div class="image-container shape-7">
+                    <img src="d:\素材\图片\别挡我的路.png" alt="六边形图片">
+                    <div class="shape-label">六边形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">别挡我的路</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\别挡我的路.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片8 -->
+            <div class="gallery-item">
+                <div class="image-container shape-8">
+                    <img src="d:\素材\图片\棒棒棒棒.png" alt="平行四边形图片">
+                    <div class="shape-label">平行四边形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">棒棒棒棒</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\棒棒棒棒.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片9 -->
+            <div class="gallery-item">
+                <div class="image-container shape-9">
+                    <img src="d:\素材\图片\谢谢你 不过你是不是忘记封墙了.png" alt="箭头形图片">
+                    <div class="shape-label">箭头形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">谢谢你啊</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\谢谢你啊 不过你是不是忘记封墙了.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片10 -->
+            <div class="gallery-item">
+                <div class="image-container shape-10">
+                    <img src="d:\素材\图片\呃.png" alt="屋形图片">
+                    <div class="shape-label">屋形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">呃</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\呃.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片11 -->
+            <div class="gallery-item">
+                <div class="image-container shape-11">
+                    <img src="d:\素材\图片\气死我了.png" alt="十字形图片">
+                    <div class="shape-label">十字形</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">气死我了</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\气死我了.mp3"></audio>
+                </div>
+            </div>
+            
+            <!-- 图片12 -->
+            <div class="gallery-item">
+                <div class="image-container shape-12">
+                    <img src="d:\素材\图片\你没事乱扔什么闪.png" alt="对话气泡图片">
+                    <div class="shape-label">对话气泡</div>
+                </div>
+                <div class="audio-player">
+                    <div class="audio-controls">
+                        <button class="play-btn">▶</button>
+                        <div class="audio-info">
+                            <div class="audio-title">你没事乱扔什么闪</div>
+                            <div class="audio-time">0:00 / 0:00</div>
+                        </div>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar"></div>
+                    </div>
+                    <!-- 在这里插入您的音频文件 -->
+                    <audio class="audio-element" src="d:\素材\音频\你没事乱扔什么闪呀.mp3"></audio>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>使用CSS clip-path属性创建的12种不同形状图片展示 | 每行三张图片，每个图片下方都有音频播放器</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有音频播放器
+            const audioPlayers = document.querySelectorAll('.audio-player');
+            
+            audioPlayers.forEach(player => {
+                const playBtn = player.querySelector('.play-btn');
+                const audio = player.querySelector('.audio-element');
+                const progressBar = player.querySelector('.progress-bar');
+                const audioTime = player.querySelector('.audio-time');
+                
+                // 播放/暂停功能
+                playBtn.addEventListener('click', function() {
+                    if (audio.paused) {
+                        // 暂停其他正在播放的音频
+                        document.querySelectorAll('.audio-element').forEach(a => {
+                            if (a !== audio && !a.paused) {
+                                a.pause();
+                                a.parentElement.querySelector('.play-btn').textContent = '▶';
+                            }
+                        });
+                        
+                        audio.play();
+                        playBtn.textContent = '❚❚';
+                    } else {
+                        audio.pause();
+                        playBtn.textContent = '▶';
+                    }
+                });
+                
+                // 更新进度条
+                audio.addEventListener('timeupdate', function() {
+                    const progressPercent = (audio.currentTime / audio.duration) * 100;
+                    progressBar.style.width = `${progressPercent}%`;
+                    
+                    // 更新时间显示
+                    const currentTime = formatTime(audio.currentTime);
+                    const duration = formatTime(audio.duration);
+                    audioTime.textContent = `${currentTime} / ${duration}`;
+                });
+                
+                // 点击进度条跳转
+                const progressContainer = player.querySelector('.progress-container');
+                progressContainer.addEventListener('click', function(e) {
+                    const width = this.clientWidth;
+                    const clickX = e.offsetX;
+                    const duration = audio.duration;
+                    
+                    audio.currentTime = (clickX / width) * duration;
+                });
+                
+                // 音频结束时重置
+                audio.addEventListener('ended', function() {
+                    playBtn.textContent = '▶';
+                    progressBar.style.width = '0%';
+                    audioTime.textContent = `0:00 / ${formatTime(audio.duration)}`;
+                });
+                
+                // 音频加载完成后更新时间
+                audio.addEventListener('loadedmetadata', function() {
+                    audioTime.textContent = `0:00 / ${formatTime(audio.duration)}`;
+                });
+            });
+            
+            // 格式化时间函数
+            function formatTime(seconds) {
+                if (isNaN(seconds)) return "0:00";
+                
+                let mins = Math.floor(seconds / 60);
+                let secs = Math.floor(seconds % 60);
+                if (secs < 10) secs = '0' + secs;
+                return `${mins}:${secs}`;
+            }
+        });
+    </script>
+</body>
+</html>
